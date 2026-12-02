@@ -1030,7 +1030,7 @@ function drawCoffeeMachine() {
   const dh = 70;
   const dw = dh * (m.w / m.h);
   const bx = coffee.x - dw / 2;
-  const by = 481 - dh; // steht auf der Plattform (Zeile 10)
+  const by = coffee.y + TILE / 2 + 1 - dh; // steht auf der Plattform unterhalb der C-Zelle
   ctx.save();
   if (coffee.used) ctx.globalAlpha = 0.85;
   ctx.drawImage(img, bx, by, dw, dh);
@@ -1048,7 +1048,7 @@ function drawCoffeeMachine() {
     }
     ctx.strokeStyle = "rgba(255,102,196,.6)";
     ctx.lineWidth = 2.5;
-    ctx.beginPath(); ctx.arc(coffee.x, 481 - dh / 2, 44 + Math.sin(coffee.t * 2.5) * 3, 0, 7); ctx.stroke();
+    ctx.beginPath(); ctx.arc(coffee.x, by + dh / 2, 44 + Math.sin(coffee.t * 2.5) * 3, 0, 7); ctx.stroke();
   }
 }
 
