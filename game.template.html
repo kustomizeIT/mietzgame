@@ -805,7 +805,7 @@ function openQuiz() {
   for (let i = 0; i < 3; i++) {
     const btn = document.createElement("button");
     btn.className = "qopt";
-    btn.innerHTML = '<span class="letter">' + "ABC"[i] + "</span>" + quizQ.opts[quizMap[i]];
+    btn.innerHTML = '<span class="letter">' + "ABC"[i] + "</span>" + quizMap[i];
     btn.addEventListener("click", () => resolveQuiz(i));
     wrap.appendChild(btn);
   }
