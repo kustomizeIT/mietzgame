@@ -168,8 +168,8 @@
  "machine": [
   {
    "name": "spr_machine",
-   "w": 128,
-   "h": 147
+   "w": 95,
+   "h": 136
   }
  ],
  "kwalk": [

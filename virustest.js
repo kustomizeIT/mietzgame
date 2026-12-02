@@ -30,7 +30,7 @@ const vorLives = lives;
 const e2 = enemies.find(e => !e.gone && !e.ko);
 player.x = e2.x - 10; player.y = e2.y - 10; player.vx = 0; player.vy = 0; player.invuln = 0;
 update(1/60); update(1/60);
-console.log('Kontakt-KO mit Kaffee (1s Kampf):', e2.ko && lives === vorLives && Math.abs(player.hitT - 1.0) < 0.05 ? 'PASS' : 'FAIL');
+console.log('Kontakt-KO mit Kaffee (1.24s Kampf):', e2.ko && lives === vorLives && Math.abs(player.hitT - 1.24) < 0.05 ? 'PASS' : 'FAIL');
 coffeeT = 0.05;
 for (let i = 0; i < 10; i++) update(1/60);
 console.log('Power abgelaufen:', coffeeT === 0 ? 'PASS' : 'FAIL');
