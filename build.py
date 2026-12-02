@@ -41,6 +41,13 @@ def make_level2():
     g[12][188] = "B"
     g[12][197] = "G"
     g[12][2] = "P"
+    q2 = 0
+    for c in [7, 24, 41, 58, 74, 90, 105, 121, 136, 152, 168, 185]:
+        if c >= cols - 1: continue
+        if q2 >= 10: break
+        if g[9][c] == " " and g[10][c] == " " and g[11][c] == " " and g[12][c] == " " and g[13][c] == "#":
+            g[10][c] = "Q"
+            q2 += 1
     return ["".join(r) for r in g], cols
 
 for g0, g1 in [(0,18),(22,34),(39,51),(56,68),(76,88),(93,105),(110,122),(127,139),(144,156),(160,169)]:
@@ -54,6 +61,19 @@ for c in [12, 28, 44, 62, 80, 98, 116, 132, 148]:
 grid[11][72] = "m"
 grid[12][2] = "P"
 grid[12][166] = "G"
+
+def place_checkpoints(g, cols, candidates):
+    placed = 0
+    for c in candidates:
+        if c >= cols - 1: continue
+        if placed >= 10: break
+        if g[9][c] == " " and g[10][c] == " " and g[11][c] == " " and g[12][c] == " " and g[13][c] == "#":
+            g[10][c] = "Q"
+            placed += 1
+    return placed
+
+q1 = place_checkpoints(grid, COLS, [6, 15, 27, 36, 45, 54, 62, 72, 78, 90, 99, 108, 117, 126, 133, 150, 158, 165])
+assert q1 >= 6, "L1 Checkpoints: %d" % q1
 
 level = ["".join(r) for r in grid]
 assert all(len(r) == COLS for r in level)

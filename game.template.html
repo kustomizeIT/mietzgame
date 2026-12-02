@@ -110,7 +110,7 @@ window.addEventListener("error", function (e) {
       <p>&bdquo;Es ist nicht die st&auml;rkste Spezies, die &uuml;berlebt, auch nicht die intelligenteste, sondern diejenige, die am besten auf Ver&auml;nderungen reagiert.&ldquo;
       <span class="who">&mdash; Charles Darwin</span></p>
     </div>
-    <p>Hilf <b>Kustomize</b>, alle Fische zu sammeln und das K&ouml;rbchen zu erreichen!<br>Hoppe auf die Staubsauger-Roboter, um sie auszuschalten.</p>
+    <p>Hilf <b>Kustomize</b>, alle Fische zu sammeln und das K&ouml;rbchen zu erreichen!<br>Hoppe auf die Staubsauger-Roboter, um sie auszuschalten &ndash; und springe in die schwebenden <b>?</b>-Kugeln, wenn du eine KI-Frage willst (freiwillig, +5 Punkte).</p>
     <div style="display:flex; gap:10px; justify-content:center; align-items:center; margin:4px 0 10px;">
       <span style="font-size:13px;">Fellfarbe:</span>
       <button id="furW" style="width:34px;height:34px;border-radius:50%;border:3px solid #8CC9A5;background:#fff;cursor:pointer;padding:0;" title="Wei&szlig;"></button>
@@ -258,14 +258,16 @@ let floats = [], sparks = [], bonus = 0;
 let quizPool = [], quizQ = null, quizMap = [], quizT = 0, quizRight = 0, quizTotal = 0;
 let runTime = 0, lastTimeStr = "";
 let boss = null;
+let checkpoints = [];
 function parseLevel() {
-  fishes = []; enemies = []; movers = []; goal = null; boss = null;
+  fishes = []; enemies = []; movers = []; goal = null; boss = null; checkpoints = [];
   COLS = LEVEL[0].length;
   for (let r = 0; r < ROWS; r++) for (let c = 0; c < COLS; c++) {
     const ch = LEVEL[r][c];
     if (ch === "f") fishes.push({ x: c * TILE + TILE / 2, y: r * TILE + TILE / 2, taken: false, t: Math.random() * 6 });
     else if (ch === "e") enemies.push({ x: c * TILE, y: r * TILE + TILE - 42, w: 46, h: 42, vx: -95, dead: 0, sq: 0, home: c * TILE });
     else if (ch === "m") movers.push({ x: c * TILE - TILE, y: r * TILE, w: TILE * 3, h: 22, dir: 1, min: c * TILE - TILE - 3 * TILE, max: c * TILE - TILE + 3 * TILE, dx: 0 });
+    else if (ch === "Q") checkpoints.push({ x: c * TILE + TILE / 2, y: r * TILE + TILE / 2, taken: false, t: Math.random() * 6 });
     else if (ch === "B") boss = { x: c * TILE, y: (r + 1) * TILE - 116, w: 118, h: 116, hp: 3, vx: -42, stun: 0, gone: false, home: c * TILE, t: 0 };
     else if (ch === "P") spawn = { x: c * TILE, y: (r + 1) * TILE - 64 };
     else if (ch === "G") goal = { x: c * TILE, y: r * TILE };
@@ -540,6 +542,13 @@ function update(dt) {
   if (player.y > ROWS * TILE + 300) loseLife(true);
 
   const pRect = { x: player.x + 6, y: player.y + 4, w: player.w - 12, h: player.h - 6 };
+  for (const cp of checkpoints) {
+    cp.t += dt;
+    if (!cp.taken && state === "play" && Math.abs((player.x + player.w / 2) - cp.x) < 42 && Math.abs((player.y + player.h / 2) - cp.y) < 46) {
+      cp.taken = true;
+      openQuiz();
+    }
+  }
   for (const f of fishes) {
     if (!f.taken && Math.abs((player.x + player.w / 2) - f.x) < 40 && Math.abs((player.y + player.h / 2) - f.y) < 44) {
       f.taken = true; score++;
@@ -593,7 +602,6 @@ function update(dt) {
           c: [GREEN, PINK, BLUE, "#fff"][Math.floor(Math.random() * 4)]
         });
         updateHud();
-        openQuiz();
       } else loseLife(false);
     }
   }
@@ -786,8 +794,9 @@ document.getElementById("hsSave").addEventListener("click", () => {
 function openQuiz() {
   quizQ = quizPool.shift();
   if (!quizQ) return;
-  const wrong = [0, 1, 2, 3].filter(i => i !== quizQ.a).sort(() => Math.random() - 0.5).slice(0, 2);
-  quizMap = [quizQ.a, wrong[0], wrong[1]].sort(() => Math.random() - 0.5);
+  const wrong = quizQ.opts.filter(o => o !== quizQ.a).sort(() => Math.random() - 0.5).slice(0, 2);
+  quizMap = [quizQ.a, wrong[0], wrong[1] || "..."].sort(() => Math.random() - 0.5);
+  if (new Set(quizMap).size !== 3) quizMap = [quizQ.a, wrong[0] || "...", wrong[1] || "Keine weiteren Optionen"];
   document.getElementById("qcat").textContent = "KI-Frage \u00b7 " + quizQ.diff + (quizQ.kracher ? " \u00b7 Kracher" : "");
   document.getElementById("qcat").className = "qbadge " + quizQ.diff.toLowerCase();
   document.getElementById("qtext").textContent = quizQ.q;
@@ -908,6 +917,29 @@ function drawEnemy(e) {
   ctx.fillStyle = PINK;
   ctx.beginPath(); ctx.arc(0, -h - 12, 4, 0, 7); ctx.fill();
   ctx.restore();
+}
+
+function drawCheckpoint(cp) {
+  const bob = Math.sin(cp.t * 2.2) * 7;
+  const x = cp.x, y = cp.y + bob;
+  ctx.globalAlpha = cp.taken ? 0.28 : 1;
+  ctx.fillStyle = cp.taken ? "#9aa3ad" : "#fff";
+  ctx.strokeStyle = cp.taken ? "#b7bcc4" : GREEN;
+  ctx.lineWidth = 4;
+  ctx.beginPath(); ctx.arc(x, y, 24, 0, 7); ctx.fill(); ctx.stroke();
+  ctx.fillStyle = cp.taken ? "#7d858e" : NAVY;
+  ctx.font = "bold 30px Verdana, sans-serif";
+  ctx.textAlign = "center"; ctx.textBaseline = "middle";
+  ctx.fillText(cp.taken ? "\u2713" : "?", x, y + 2);
+  if (!cp.taken) {
+    ctx.strokeStyle = "rgba(255,102,196,.75)";
+    ctx.lineWidth = 3;
+    ctx.beginPath(); ctx.arc(x, y, 32 + Math.sin(cp.t * 3) * 3, 0, 7); ctx.stroke();
+    ctx.fillStyle = PINK;
+    ctx.beginPath(); ctx.arc(x + 18, y - 24, 3, 0, 7); ctx.arc(x - 20, y + 16, 2.5, 0, 7); ctx.fill();
+  }
+  ctx.globalAlpha = 1;
+  ctx.textBaseline = "alphabetic";
 }
 
 function drawBoss() {
@@ -1077,6 +1109,7 @@ function draw() {
     ctx.globalAlpha = 1;
   }
 
+  for (const cp of checkpoints) drawCheckpoint(cp);
   if (boss && !boss.gone) drawBoss();
   if (goal) drawGoal();
 
