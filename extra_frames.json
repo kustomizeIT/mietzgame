@@ -1,0 +1,168 @@
+{
+ "kaffee": [
+  {
+   "name": "spr_kaffee_0",
+   "w": 139,
+   "h": 132
+  },
+  {
+   "name": "spr_kaffee_1",
+   "w": 139,
+   "h": 132
+  },
+  {
+   "name": "spr_kaffee_2",
+   "w": 139,
+   "h": 132
+  },
+  {
+   "name": "spr_kaffee_3",
+   "w": 139,
+   "h": 132
+  },
+  {
+   "name": "spr_kaffee_4",
+   "w": 139,
+   "h": 132
+  },
+  {
+   "name": "spr_kaffee_5",
+   "w": 139,
+   "h": 132
+  },
+  {
+   "name": "spr_kaffee_6",
+   "w": 139,
+   "h": 132
+  },
+  {
+   "name": "spr_kaffee_7",
+   "w": 139,
+   "h": 132
+  }
+ ],
+ "kampf": [
+  {
+   "name": "spr_kampf_0",
+   "w": 136,
+   "h": 132
+  },
+  {
+   "name": "spr_kampf_1",
+   "w": 136,
+   "h": 132
+  },
+  {
+   "name": "spr_kampf_2",
+   "w": 136,
+   "h": 132
+  },
+  {
+   "name": "spr_kampf_3",
+   "w": 136,
+   "h": 132
+  },
+  {
+   "name": "spr_kampf_4",
+   "w": 136,
+   "h": 132
+  },
+  {
+   "name": "spr_kampf_5",
+   "w": 136,
+   "h": 132
+  },
+  {
+   "name": "spr_kampf_6",
+   "w": 136,
+   "h": 132
+  },
+  {
+   "name": "spr_kampf_7",
+   "w": 136,
+   "h": 132
+  },
+  {
+   "name": "spr_kampf_8",
+   "w": 136,
+   "h": 132
+  },
+  {
+   "name": "spr_kampf_9",
+   "w": 136,
+   "h": 132
+  },
+  {
+   "name": "spr_kampf_10",
+   "w": 136,
+   "h": 132
+  },
+  {
+   "name": "spr_kampf_11",
+   "w": 136,
+   "h": 132
+  },
+  {
+   "name": "spr_kampf_12",
+   "w": 136,
+   "h": 132
+  },
+  {
+   "name": "spr_kampf_13",
+   "w": 136,
+   "h": 132
+  },
+  {
+   "name": "spr_kampf_14",
+   "w": 136,
+   "h": 132
+  },
+  {
+   "name": "spr_kampf_15",
+   "w": 136,
+   "h": 132
+  }
+ ],
+ "kjump": [
+  {
+   "name": "spr_kjump_0",
+   "w": 176,
+   "h": 108
+  },
+  {
+   "name": "spr_kjump_1",
+   "w": 176,
+   "h": 108
+  },
+  {
+   "name": "spr_kjump_2",
+   "w": 176,
+   "h": 108
+  },
+  {
+   "name": "spr_kjump_3",
+   "w": 176,
+   "h": 108
+  },
+  {
+   "name": "spr_kjump_4",
+   "w": 176,
+   "h": 108
+  },
+  {
+   "name": "spr_kjump_5",
+   "w": 176,
+   "h": 108
+  },
+  {
+   "name": "spr_kjump_6",
+   "w": 176,
+   "h": 108
+  },
+  {
+   "name": "spr_kjump_7",
+   "w": 176,
+   "h": 108
+  }
+ ]
+}

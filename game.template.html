@@ -197,6 +197,17 @@ const SHEET_META = __SHEET_META__;
 const SHEET_SRC = __SHEET_SRC__;
 const SHEET = {};
 for (const k in SHEET_SRC) { SHEET[k] = new Image(); SHEET[k].src = SHEET_SRC[k]; }
+const EXTRA_META = __EXTRA_META__;
+const EXTRA_SRC = __EXTRA_SRC__;
+const EXTRA = { kaffee: [], kampf: [], kjump: [] };
+for (const grp in EXTRA_META) {
+  for (const f of EXTRA_META[grp]) {
+    const im = new Image();
+    im.src = EXTRA_SRC[f.name];
+    EXTRA[grp].push(im);
+  }
+}
+
 const CAT_S = 64 / 351;
 const ANCHOR_X = 260, GROUND_Y = 385;
 const FUR_TARGETS = { g: [152, 155, 162], o: [248, 178, 112] };
@@ -298,7 +309,7 @@ function startGame(lv) {
   if (curLevel === 0) totals = { score: 0, bonus: 0, qR: 0, qT: 0, fish: 0 };
   LEVEL = LEVELS[curLevel];
   parseLevel(); lives = 3; score = 0; time = 0; confetti = [];
-  floats = []; sparks = []; bonus = 0; lastTimeStr = ""; deathsThisRun = 0; deathsLevel = 0; comboN = 0; comboT = 0; levelTime = 0; coffeeT = 0;
+  floats = []; sparks = []; bonus = 0; lastTimeStr = ""; deathsThisRun = 0; deathsLevel = 0; comboN = 0; comboT = 0; levelTime = 0; coffeeT = 0; player.drinkT = 0;
   const buckets = { Leicht: [], Mittel: [], Schwer: [] };
   for (const q of QUIZ) buckets[q.diff].push(q);
   for (const k in buckets) buckets[k].sort(() => Math.random() - 0.5);
@@ -510,12 +521,24 @@ function update(dt) {
 
   if (comboT > 0) { comboT -= dt; if (comboT <= 0) comboN = 0; }
   if (coffeeT > 0) { coffeeT -= dt; if (coffeeT <= 0) { coffeeT = 0; floats.push({ x: player.x + player.w / 2, y: player.y - 30, t: 0, txt: "Kaffee vorbei" }); } }
+  if (player.drinkT > 0) {
+    player.drinkT -= dt;
+    player.vx = 0;
+    input.left = input.right = false;
+    if (player.drinkT <= 0) {
+      player.drinkT = 0;
+      coffeeT = 10;
+      player.vy = Math.min(player.vy, -200);
+      floats.push({ x: player.x + player.w / 2, y: player.y - 40, t: 0, txt: "\u2615 Kaffee! 10s Power" });
+      for (let i = 0; i < 8; i++) sparks.push({ x: player.x + player.w / 2, y: player.y, vx: (Math.random() - 0.5) * 250, vy: -Math.random() * 220, t: 0, rot: Math.random() * 6, c: ["#6b4023", "#fff", PINK][Math.floor(Math.random() * 3)] });
+    }
+  }
   if (coffee && !coffee.used) {
     coffee.t += dt;
     if (state === "play" && Math.abs((player.x + player.w / 2) - coffee.x) < 46 && Math.abs((player.y + player.h / 2) - coffee.y) < 52) {
       coffee.used = true;
-      coffeeT = 10;
-      player.vy = Math.min(player.vy, -200);
+      player.drinkT = 0.9;
+      player.vx = 0;
       sFish();
       floats.push({ x: coffee.x, y: coffee.y - 40, t: 0, txt: "\u2615 Kaffee! 10s Power" });
       for (let i = 0; i < 8; i++) sparks.push({ x: coffee.x, y: coffee.y, vx: (Math.random() - 0.5) * 250, vy: -Math.random() * 220, t: 0, rot: Math.random() * 6, c: ["#6b4023", "#fff", PINK][Math.floor(Math.random() * 3)] });
@@ -1029,6 +1052,30 @@ function drawCoffeeMachine() {
   ctx.textAlign = "left";
 }
 
+function drawExtraCat(group, frameIdx, t01) {
+  const imgs = EXTRA[group];
+  const metas = EXTRA_META[group];
+  const i = Math.min(imgs.length - 1, frameIdx);
+  const img = imgs[i];
+  const m = metas[i];
+  if (!img || !img.complete || !img.naturalWidth || !m) return false;
+  const s = 66 / m.h;
+  const dw = m.w * s, dh = m.h * s;
+  const cx = player.x + player.w / 2;
+  const feet = player.y + player.h;
+  ctx.save();
+  if (player.face < 0) {
+    ctx.translate(cx + dw / 2, 0);
+    ctx.scale(-1, 1);
+    ctx.translate(-(cx - dw / 2), 0);
+    ctx.drawImage(img, cx - dw / 2, feet - dh, dw, dh);
+  } else {
+    ctx.drawImage(img, cx - dw / 2, feet - dh, dw, dh);
+  }
+  ctx.restore();
+  return true;
+}
+
 function drawCheckpoint(cp) {
   const bob = Math.sin(cp.t * 2.2) * 7;
   const x = cp.x, y = cp.y + bob;
@@ -1253,7 +1300,24 @@ function draw() {
     ctx.fillStyle = "rgba(255,255,255," + Math.max(0, d.a) * 0.8 + ")";
     ctx.beginPath(); ctx.arc(d.x, d.y, d.r, 0, 7); ctx.fill();
   }
-  drawCat();
+  if (player.drinkT > 0 && state === "play") {
+    const t = 1 - player.drinkT / 0.9;
+    if (!drawExtraCat("kaffee", Math.floor(t * 16) % 8)) drawCat();
+  } else if (coffeeT > 0 && state === "play") {
+    const idx = Math.floor(time * 12);
+    if (player.onGround) {
+      if (!drawExtraCat("kampf", idx % 16)) drawCat();
+    } else {
+      if (!drawExtraCat("kjump", idx % 8)) drawCat();
+    }
+    const cx = player.x + player.w / 2, cy = player.y + player.h / 2 - 8;
+    ctx.save();
+    ctx.globalAlpha = 0.5 + Math.sin(time * 6) * 0.2;
+    ctx.strokeStyle = "#6b4023";
+    ctx.lineWidth = 3;
+    ctx.beginPath(); ctx.arc(cx, cy, 46 + Math.sin(time * 5) * 4, 0, 7); ctx.stroke();
+    ctx.restore();
+  } else drawCat();
   if (coffeeT > 0 && state === "play") {
     const cx = player.x + player.w / 2, cy = player.y + player.h / 2 - 8;
     ctx.save();
@@ -1262,23 +1326,6 @@ function draw() {
     ctx.lineWidth = 3;
     ctx.beginPath(); ctx.arc(cx, cy, 44 + Math.sin(time * 5) * 4, 0, 7); ctx.stroke();
     ctx.restore();
-    // Grosse Augen: weisse Kreise ueber den Katzenaugen
-    ctx.fillStyle = "#fff";
-    ctx.beginPath();
-    ctx.arc(cx - 13, player.y + 18, 8, 0, 7);
-    ctx.arc(cx + 13, player.y + 18, 8, 0, 7);
-    ctx.fill();
-    ctx.fillStyle = NAVY;
-    const look = player.face > 0 ? 2 : -2;
-    ctx.beginPath();
-    ctx.arc(cx - 13 + look, player.y + 19, 4.5, 0, 7);
-    ctx.arc(cx + 13 + look, player.y + 19, 4.5, 0, 7);
-    ctx.fill();
-    ctx.fillStyle = "#fff";
-    ctx.beginPath();
-    ctx.arc(cx - 14 + look, player.y + 17, 1.5, 0, 7);
-    ctx.arc(cx + 12 + look, player.y + 17, 1.5, 0, 7);
-    ctx.fill();
   }
 
   for (const c of confetti) {

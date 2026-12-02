@@ -104,6 +104,13 @@ sheet_src = {}
 for _n in sheet_meta:
     sheet_src[_n] = datauri("spr_%s.png" % _n)
 html = html.replace("__SHEET_META__", _json.dumps(sheet_meta, separators=(",", ":")))
+extra_meta = _json.load(open("extra_frames.json"))
+extra_src = {}
+for _grp, _frames in extra_meta.items():
+    for _f in _frames:
+        extra_src[_f["name"]] = datauri(_f["name"] + ".png")
+html = html.replace("__EXTRA_META__", _json.dumps(extra_meta, separators=(",", ":")))
+html = html.replace("__EXTRA_SRC__", _json.dumps(extra_src, separators=(",", ":")))
 html = html.replace("__SHEET_SRC__", _json.dumps(sheet_src, separators=(",", ":")))
 open("index.html", "w").write(html)
 print("index.html geschrieben:", len(html), "Bytes")

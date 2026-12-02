@@ -137,9 +137,11 @@ gh api repos/kustomizeIT/mietzgame/pages/builds/latest --jq '{status,commit}'
 
 ## 8. Offene Aufgaben / Ideen des Kunden
 
-- [Wartet auf Kunde] Kaffee-Sprites (Katze mit grossen Augen / Kaffeemaschine) vom
-  Kunden zum Austausch gegen die gezeichneten Platzhalter in drawCoffeeMachine()
-  und dem Aug-Overlay nach drawCat() im draw().
+- [Erledigt 02.12.] Kaffee-/Kampf-Sprites des Kunden sind integriert: Sheet
+  "mietz kampf.png" (24 Frames: Punch 0-7, Kick 8-15, Sprungangriff 16-23) und
+  "miez kaffe.png" (Zeile 6 = Trink-Animation 48-55). Pipeline: extract_coffee.js
+  (Union-BBox-Zuschnitt, 132px-Hoehe) -> extra_frames.json -> build.py (__EXTRA_*__).
+  [Wartet noch] Kaffeemaschinen-Sprite vom Kunden (aktuell gezeichnet).
 - Viren (2 Spruenge, +2 Punkte) und Kaffee-Mechanik (10s Kontakt-Angriff) sind
   fertig und getestet; Serverraum hat jetzt Racks/LEDs/Kabel-Deko.
 

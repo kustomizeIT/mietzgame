@@ -45,7 +45,7 @@ Quiz-Fragen &ouml;ffnen sich, **wenn man auf einen Staubsauger-Roboter springt**
 - **Fellfarben** w&auml;hlbar: Wei&szlig;, Grau, Orange (gr&uuml;ner Markenfleck bleibt)
 - **Serverraum-Theme**: Serverracks mit blinkenden LEDs + Kabel im Hintergrund
 - **Viren** (nur Serverraum): brauchen 2 Spr&uuml;nge (+2 Punkte), gr&uuml;ne Stachel-Kreaturen
-- **Kaffeemaschine** (Serverraum, erh&ouml;hte Plattform): Sprung hinein = 10s Kaffee-Power mit gro&szlig;en Augen &ndash; Gegner per Kontakt besiegen (+2 je Gegner). Grafik derzeit Platzhalter (gezeichnet), Kunden-Sprites k&ouml;nnen ausgetauscht werden
+- **Kaffeemaschine** (Serverraum, erh&ouml;hte Plattform): Sprung hinein = kurze Trink-Animation (echte Sprite-Frames), danach 10s Kaffee-Power: Kampf-Animation (Schlag/Tritt) am Boden, Sprungangriff-Animation in der Luft &ndash; Gegner per Kontakt besiegen (+2 je Gegner). Maschinen-Grafik noch gezeichnet (Kunden-Sprite folgt)
 - **Fisch-Kombo**: Schnell hintereinander gesammelte Fische geben Extra-Sterne (5er-Kombo = Erfolg)
 - **Medaillen** nach Zeit: Gold / Silber / Bronze (pro Level eigene Schwellen) + **Tagesform**-Bewertung
 - **6 Erfolge (Achievements)** mit Toast-Benachrichtigung, im Start-Screen sichtbar
