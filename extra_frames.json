@@ -171,5 +171,209 @@
    "w": 128,
    "h": 147
   }
+ ],
+ "kwalk": [
+  {
+   "name": "spr_kwalk_0",
+   "w": 142,
+   "h": 132
+  },
+  {
+   "name": "spr_kwalk_1",
+   "w": 142,
+   "h": 132
+  },
+  {
+   "name": "spr_kwalk_2",
+   "w": 142,
+   "h": 132
+  },
+  {
+   "name": "spr_kwalk_3",
+   "w": 142,
+   "h": 132
+  },
+  {
+   "name": "spr_kwalk_4",
+   "w": 142,
+   "h": 132
+  },
+  {
+   "name": "spr_kwalk_5",
+   "w": 142,
+   "h": 132
+  },
+  {
+   "name": "spr_kwalk_6",
+   "w": 142,
+   "h": 132
+  },
+  {
+   "name": "spr_kwalk_7",
+   "w": 142,
+   "h": 132
+  },
+  {
+   "name": "spr_kwalk_8",
+   "w": 142,
+   "h": 132
+  },
+  {
+   "name": "spr_kwalk_9",
+   "w": 142,
+   "h": 132
+  },
+  {
+   "name": "spr_kwalk_10",
+   "w": 142,
+   "h": 132
+  },
+  {
+   "name": "spr_kwalk_11",
+   "w": 142,
+   "h": 132
+  },
+  {
+   "name": "spr_kwalk_12",
+   "w": 142,
+   "h": 132
+  },
+  {
+   "name": "spr_kwalk_13",
+   "w": 142,
+   "h": 132
+  },
+  {
+   "name": "spr_kwalk_14",
+   "w": 142,
+   "h": 132
+  },
+  {
+   "name": "spr_kwalk_15",
+   "w": 142,
+   "h": 132
+  }
+ ],
+ "ksit": [
+  {
+   "name": "spr_ksit_0",
+   "w": 136,
+   "h": 132
+  },
+  {
+   "name": "spr_ksit_1",
+   "w": 136,
+   "h": 132
+  },
+  {
+   "name": "spr_ksit_2",
+   "w": 136,
+   "h": 132
+  },
+  {
+   "name": "spr_ksit_3",
+   "w": 136,
+   "h": 132
+  },
+  {
+   "name": "spr_ksit_4",
+   "w": 136,
+   "h": 132
+  },
+  {
+   "name": "spr_ksit_5",
+   "w": 136,
+   "h": 132
+  },
+  {
+   "name": "spr_ksit_6",
+   "w": 136,
+   "h": 132
+  },
+  {
+   "name": "spr_ksit_7",
+   "w": 136,
+   "h": 132
+  },
+  {
+   "name": "spr_ksit_8",
+   "w": 136,
+   "h": 132
+  },
+  {
+   "name": "spr_ksit_9",
+   "w": 136,
+   "h": 132
+  },
+  {
+   "name": "spr_ksit_10",
+   "w": 136,
+   "h": 132
+  },
+  {
+   "name": "spr_ksit_11",
+   "w": 136,
+   "h": 132
+  },
+  {
+   "name": "spr_ksit_12",
+   "w": 136,
+   "h": 132
+  },
+  {
+   "name": "spr_ksit_13",
+   "w": 136,
+   "h": 132
+  },
+  {
+   "name": "spr_ksit_14",
+   "w": 136,
+   "h": 132
+  },
+  {
+   "name": "spr_ksit_15",
+   "w": 136,
+   "h": 132
+  },
+  {
+   "name": "spr_ksit_16",
+   "w": 136,
+   "h": 132
+  },
+  {
+   "name": "spr_ksit_17",
+   "w": 136,
+   "h": 132
+  },
+  {
+   "name": "spr_ksit_18",
+   "w": 136,
+   "h": 132
+  },
+  {
+   "name": "spr_ksit_19",
+   "w": 136,
+   "h": 132
+  },
+  {
+   "name": "spr_ksit_20",
+   "w": 136,
+   "h": 132
+  },
+  {
+   "name": "spr_ksit_21",
+   "w": 136,
+   "h": 132
+  },
+  {
+   "name": "spr_ksit_22",
+   "w": 136,
+   "h": 132
+  },
+  {
+   "name": "spr_ksit_23",
+   "w": 136,
+   "h": 132
+  }
  ]
 }
