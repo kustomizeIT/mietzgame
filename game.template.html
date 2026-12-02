@@ -199,7 +199,7 @@ const SHEET = {};
 for (const k in SHEET_SRC) { SHEET[k] = new Image(); SHEET[k].src = SHEET_SRC[k]; }
 const EXTRA_META = __EXTRA_META__;
 const EXTRA_SRC = __EXTRA_SRC__;
-const EXTRA = { kaffee: [], kampf: [], kjump: [] };
+const EXTRA = { kaffee: [], kampf: [], kjump: [], machine: [] };
 for (const grp in EXTRA_META) {
   for (const f of EXTRA_META[grp]) {
     const im = new Image();
@@ -1012,68 +1012,32 @@ function drawEnemy(e) {
 }
 
 function drawCoffeeMachine() {
-  const bob = Math.sin(coffee.t * 2) * 3;
-  const x = coffee.x, y = coffee.y + bob;
-  // Korpus
-  ctx.fillStyle = "#3c4658";
-  ctx.strokeStyle = "#8CC9A5";
-  ctx.lineWidth = 3;
-  ctx.beginPath(); ctx.roundRect(x - 26, y - 34, 52, 60, 8); ctx.fill(); ctx.stroke();
-  // Anzeige
-  ctx.fillStyle = coffee.used ? "#5a6478" : "#9fe8b5";
-  ctx.beginPath(); ctx.roundRect(x - 16, y - 26, 32, 14, 3); ctx.fill();
+  const img = EXTRA.machine[0];
+  const m = EXTRA_META.machine[0];
+  if (!img || !img.complete || !img.naturalWidth) return;
+  const dh = 70;
+  const dw = dh * (m.w / m.h);
+  const bx = coffee.x - dw / 2;
+  const by = 481 - dh; // steht auf der Plattform (Zeile 10)
+  ctx.save();
+  if (coffee.used) ctx.globalAlpha = 0.85;
+  ctx.drawImage(img, bx, by, dw, dh);
+  ctx.restore();
   if (!coffee.used) {
-    ctx.fillStyle = NAVY;
-    ctx.font = "bold 10px Verdana, sans-serif";
-    ctx.textAlign = "center";
-    ctx.fillText("HOT", x, y - 15);
-  }
-  // Auslauf + Tasse
-  ctx.fillStyle = "#222938";
-  ctx.fillRect(x - 4, y + 6, 8, 8);
-  ctx.fillStyle = "#fff";
-  ctx.beginPath(); ctx.roundRect(x - 10, y + 16, 20, 12, [2, 2, 5, 5]); ctx.fill();
-  ctx.strokeStyle = "#c9c9c9"; ctx.lineWidth = 1.5;
-  ctx.beginPath(); ctx.arc(x + 10, y + 22, 4, -1.4, 1.4); ctx.stroke();
-  if (!coffee.used) {
-    ctx.fillStyle = "#6b4023";
-    ctx.beginPath(); ctx.roundRect(x - 8, y + 18, 16, 8, 2); ctx.fill();
-    // Dampf
     ctx.strokeStyle = "rgba(255,255,255,.7)";
     ctx.lineWidth = 2;
     for (let i = 0; i < 2; i++) {
       ctx.beginPath();
-      const sx = x - 5 + i * 10;
-      ctx.moveTo(sx, y - 40);
-      ctx.quadraticCurveTo(sx + Math.sin(coffee.t * 3 + i) * 6, y - 48, sx, y - 56);
+      const sx = coffee.x - 8 + i * 16;
+      const sy = by - 4;
+      ctx.moveTo(sx, sy);
+      ctx.quadraticCurveTo(sx + Math.sin(coffee.t * 3 + i) * 5, sy - 7, sx, sy - 14);
       ctx.stroke();
     }
+    ctx.strokeStyle = "rgba(255,102,196,.6)";
+    ctx.lineWidth = 2.5;
+    ctx.beginPath(); ctx.arc(coffee.x, 481 - dh / 2, 44 + Math.sin(coffee.t * 2.5) * 3, 0, 7); ctx.stroke();
   }
-  ctx.textAlign = "left";
-}
-
-function drawExtraCat(group, frameIdx, t01) {
-  const imgs = EXTRA[group];
-  const metas = EXTRA_META[group];
-  const i = Math.min(imgs.length - 1, frameIdx);
-  const img = imgs[i];
-  const m = metas[i];
-  if (!img || !img.complete || !img.naturalWidth || !m) return false;
-  const s = 66 / m.h;
-  const dw = m.w * s, dh = m.h * s;
-  const cx = player.x + player.w / 2;
-  const feet = player.y + player.h;
-  ctx.save();
-  if (player.face < 0) {
-    ctx.translate(cx + dw / 2, 0);
-    ctx.scale(-1, 1);
-    ctx.translate(-(cx - dw / 2), 0);
-    ctx.drawImage(img, cx - dw / 2, feet - dh, dw, dh);
-  } else {
-    ctx.drawImage(img, cx - dw / 2, feet - dh, dw, dh);
-  }
-  ctx.restore();
-  return true;
 }
 
 function drawCheckpoint(cp) {
