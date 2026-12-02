@@ -309,7 +309,7 @@ function startGame(lv) {
   if (curLevel === 0) totals = { score: 0, bonus: 0, qR: 0, qT: 0, fish: 0 };
   LEVEL = LEVELS[curLevel];
   parseLevel(); lives = 3; score = 0; time = 0; confetti = [];
-  floats = []; sparks = []; bonus = 0; lastTimeStr = ""; deathsThisRun = 0; deathsLevel = 0; comboN = 0; comboT = 0; levelTime = 0; coffeeT = 0; player.drinkT = 0;
+  floats = []; sparks = []; bonus = 0; lastTimeStr = ""; deathsThisRun = 0; deathsLevel = 0; comboN = 0; comboT = 0; levelTime = 0; coffeeT = 0; player.drinkT = 0; player.hitT = 0;
   const buckets = { Leicht: [], Mittel: [], Schwer: [] };
   for (const q of QUIZ) buckets[q.diff].push(q);
   for (const k in buckets) buckets[k].sort(() => Math.random() - 0.5);
@@ -520,6 +520,7 @@ function update(dt) {
   if (!input.jump && player.vy < -500) player.vy = -500;
 
   if (comboT > 0) { comboT -= dt; if (comboT <= 0) comboN = 0; }
+  if (player.hitT > 0) player.hitT -= dt;
   if (coffeeT > 0) { coffeeT -= dt; if (coffeeT <= 0) { coffeeT = 0; floats.push({ x: player.x + player.w / 2, y: player.y - 30, t: 0, txt: "Kaffee vorbei" }); } }
   if (player.drinkT > 0) {
     player.drinkT -= dt;
@@ -629,6 +630,7 @@ function update(dt) {
     if (pRect.x < e.x + e.w && pRect.x + pRect.w > e.x && pRect.y < e.y + e.h && pRect.y + pRect.h > e.y) {
       if (player.coffeeHack === undefined) player.coffeeHack = 0;
       if (coffeeT > 0 && e.type !== "boss") {
+        player.hitT = 0.45;
         e.ko = true; e.koT = 0; e.rot = 0;
         e.vy = -560; e.vx = (Math.random() < 0.5 ? -1 : 1) * 150;
         e.spin = (Math.random() < 0.5 ? -1 : 1) * 9;
@@ -1291,21 +1293,37 @@ function draw() {
   if (player.drinkT > 0 && state === "play") {
     const t = 1 - player.drinkT / 0.9;
     if (!drawExtraCat("kaffee", Math.floor(t * 16) % 8)) drawCat();
-  } else if (coffeeT > 0 && state === "play") {
-    const idx = Math.floor(time * 12);
-    if (player.onGround) {
-      if (!drawExtraCat("kampf", idx % 16)) drawCat();
-    } else {
-      if (!drawExtraCat("kjump", idx % 8)) drawCat();
+  } else if (player.hitT > 0 && state === "play") {
+    const hi = Math.floor((0.45 - Math.max(0, player.hitT)) * 18);
+    if (!drawExtraCat("kampf", hi % 8)) drawCat();
+  } else {
+    drawCat();
+    if (coffeeT > 0 && state === "play") {
+      const cx = player.x + player.w / 2;
+      ctx.save();
+      ctx.globalAlpha = 0.5 + Math.sin(time * 6) * 0.2;
+      ctx.strokeStyle = "#6b4023";
+      ctx.lineWidth = 3;
+      ctx.beginPath(); ctx.arc(cx, player.y + player.h / 2 - 8, 46 + Math.sin(time * 5) * 4, 0, 7); ctx.stroke();
+      ctx.restore();
+      ctx.fillStyle = "#fff";
+      ctx.beginPath();
+      ctx.arc(cx - 13, player.y + 17, 8.5, 0, 7);
+      ctx.arc(cx + 13, player.y + 17, 8.5, 0, 7);
+      ctx.fill();
+      ctx.fillStyle = NAVY;
+      const look = player.face > 0 ? 2.5 : -2.5;
+      ctx.beginPath();
+      ctx.arc(cx - 13 + look, player.y + 18, 4.5, 0, 7);
+      ctx.arc(cx + 13 + look, player.y + 18, 4.5, 0, 7);
+      ctx.fill();
+      ctx.fillStyle = "#fff";
+      ctx.beginPath();
+      ctx.arc(cx - 14.5 + look, player.y + 16, 1.6, 0, 7);
+      ctx.arc(cx + 11.5 + look, player.y + 16, 1.6, 0, 7);
+      ctx.fill();
     }
-    const cx = player.x + player.w / 2, cy = player.y + player.h / 2 - 8;
-    ctx.save();
-    ctx.globalAlpha = 0.5 + Math.sin(time * 6) * 0.2;
-    ctx.strokeStyle = "#6b4023";
-    ctx.lineWidth = 3;
-    ctx.beginPath(); ctx.arc(cx, cy, 46 + Math.sin(time * 5) * 4, 0, 7); ctx.stroke();
-    ctx.restore();
-  } else drawCat();
+  }
   if (coffeeT > 0 && state === "play") {
     const cx = player.x + player.w / 2, cy = player.y + player.h / 2 - 8;
     ctx.save();
