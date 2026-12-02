@@ -639,7 +639,7 @@ function update(dt) {
     if (pRect.x < e.x + e.w && pRect.x + pRect.w > e.x && pRect.y < e.y + e.h && pRect.y + pRect.h > e.y) {
       if (player.coffeeHack === undefined) player.coffeeHack = 0;
       if (coffeeT > 0 && e.type !== "boss") {
-        player.hitT = 0.45;
+        player.hitT = 1.0; // Kampf 1s: schnelle Punch-Sequenz + Wolken-Wiederholung
         e.ko = true; e.koT = 0; e.rot = 0;
         e.vy = -560; e.vx = (Math.random() < 0.5 ? -1 : 1) * 150;
         e.spin = (Math.random() < 0.5 ? -1 : 1) * 9;
@@ -1311,16 +1311,15 @@ function draw() {
     // sitzt neben der Tasse mit grossen Augen, bis der User weitergeht
     if (!drawExtraCat("kaffee", 7)) drawCat();
   } else if (player.hitT > 0 && state === "play") {
-    const hi = Math.floor((0.45 - Math.max(0, player.hitT)) * 18);
-    if (!drawExtraCat("kampf", hi % 8)) drawCat();
+    // Kampf: Frames 0-7 schnell (0.35s), dann Wolken-Frames 6-7 wiederholen bis 1s
+    const t = 1.0 - Math.max(0, player.hitT);
+    let hi;
+    if (t < 0.35) hi = Math.min(7, Math.floor(t / 0.05));
+    else hi = 6 + (Math.floor((t - 0.35) / 0.12) % 2);
+    if (!drawExtraCat("kampf", hi)) drawCat();
   } else if (coffeeT > 0 && state === "play") {
-    // Koffein-Modus: NUR Original-Sprites mit grossen Augen (Walk/Sit aus dem Kunden-Sheet)
-    const moving = Math.abs(player.vx) > 12;
-    if (moving || !player.onGround) {
-      if (!drawExtraCat("kwalk", Math.floor(time * 13) % 16)) drawCat();
-    } else {
-      if (!drawExtraCat("ksit", Math.floor(time * 5) % 24)) drawCat();
-    }
+    // Koffein-Modus: ganz normale Animation (laufen, springen, landen) + Regenbogen-Glitzer-Aura
+    drawCat();
     // Regenbogen-Glitzer-Aura
     const cx = player.x + player.w / 2;
     ctx.save();
@@ -1346,16 +1345,6 @@ function draw() {
     }
     ctx.restore();
   } else drawCat();
-  if (coffeeT > 0 && state === "play") {
-    const cx = player.x + player.w / 2, cy = player.y + player.h / 2 - 8;
-    ctx.save();
-    ctx.globalAlpha = 0.5 + Math.sin(time * 6) * 0.2;
-    ctx.strokeStyle = "#6b4023";
-    ctx.lineWidth = 3;
-    ctx.beginPath(); ctx.arc(cx, cy, 44 + Math.sin(time * 5) * 4, 0, 7); ctx.stroke();
-    ctx.restore();
-  }
-
   for (const c of confetti) {
     ctx.save();
     ctx.translate(c.x, c.y);

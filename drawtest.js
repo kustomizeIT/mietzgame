@@ -17,17 +17,18 @@ input.right = true;
 update(1/60); update(1/60);
 input.right = false;
 console.log('Input startet 10s Power:', coffeeT > 9 && player.coffeeHold === false ? 'PASS (' + coffeeT.toFixed(1) + 's)' : 'FAIL');
-// Power: Walk-Sprites beim Laufen, Sit beim Stehen
+// Power: ganz normale Animation (laufen, springen, landen), kein Blinken
 player.vx = 200; player.onGround = true;
-try { draw(); console.log('draw Power laufen (kwalk): PASS'); } catch (e) { console.log('FAIL (' + e.message + ')'); }
+try { draw(); console.log('draw Power laufen (normal): PASS'); } catch (e) { console.log('FAIL (' + e.message + ')'); }
 player.vx = 0;
-try { draw(); console.log('draw Power stehen (ksit): PASS'); } catch (e) { console.log('FAIL (' + e.message + ')'); }
-// Gegnerkontakt -> Kampf-Flash (kampf-Sprites)
+try { draw(); console.log('draw Power stehen (normal): PASS'); } catch (e) { console.log('FAIL (' + e.message + ')'); }
+// Gegnerkontakt -> Kampf 1s (Punch-Sequenz + Wolken-Wiederholung)
 const e2 = enemies.find(e => !e.gone && !e.ko);
 player.x = e2.x - 10; player.y = e2.y - 10; player.invuln = 0; player.vx = 0;
 update(1/60); update(1/60);
-console.log('Kontakt: KO + Kampf-Flash:', e2.ko && player.hitT > 0 ? 'PASS' : 'FAIL');
-try { draw(); console.log('draw Kampf-Flash: PASS'); } catch (e) { console.log('FAIL (' + e.message + ')'); }
+console.log('Kontakt: KO + Kampf-Flash (1s):', e2.ko && Math.abs(player.hitT - 1.0) < 0.05 ? 'PASS (' + player.hitT.toFixed(2) + 's)' : 'FAIL');
+player.hitT = 1.0 - 0.5; // Wolken-Phase
+try { draw(); console.log('draw Kampf Wolken-Phase (Frames 6-7): PASS'); } catch (e) { console.log('FAIL (' + e.message + ')'); }
 // Ohne Kaffee: normale Katze, kein Overlay
 coffeeT = 0; player.hitT = 0;
 try { draw(); console.log('draw normal ohne Kaffee: PASS'); } catch (e) { console.log('FAIL (' + e.message + ')'); }

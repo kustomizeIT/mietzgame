@@ -1,6 +1,6 @@
 const noop=()=>{};
 const ctxStub=new Proxy({},{get:(t,k)=>{if(k==='createLinearGradient')return()=>({addColorStop:noop});return typeof k==='string'?noop:undefined;},set:()=>true});
-const elStub=()=>({classList:{add:noop,remove:noop,toggle:noop},style:{},addEventListener:noop,textContent:'',innerHTML:'',appendChild:noop,getContext:()=>ctxStub,width:0,height:0});
+const elStub=()=>({classList:{add:noop,remove:noop,toggle:noop},style:{},addEventListener:noop,textContent:'',innerHTML:'',appendChild:noop,remove:noop,getContext:()=>ctxStub,width:0,height:0});
 const elements={};
 global.document={body:{appendChild:()=>{},remove:()=>{}},getElementById:id=>elements[id]||(elements[id]=elStub()),createElement:()=>elStub(),querySelectorAll:()=>[]};
 global.window=global;

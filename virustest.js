@@ -21,14 +21,16 @@ player.x = coffee.x - player.w / 2; player.y = coffee.y - 40; player.vx = 0; pla
 update(1/60); update(1/60);
 console.log('Trink-Phase gestartet:', player.drinkT > 0 && coffeeT === 0 ? 'PASS (' + player.drinkT.toFixed(2) + 's)' : 'FAIL');
 console.log('Bewegung eingefroren:', Math.abs(player.vx) < 1 ? 'PASS' : 'FAIL');
-for (let i = 0; i < 70; i++) update(1/60); // 1.17s
+for (let i = 0; i < 140; i++) update(1/60); // 2.33s: Trinken fertig -> Endbild-Halten
+console.log('Endbild-Halten vor User-Input:', player.coffeeHold === true && coffeeT === 0 ? 'PASS' : 'FAIL');
+input.right = true; update(1/60); input.right = false; // User-Input startet Power
 console.log('Nach dem Trinken: 10s Power:', coffeeT > 9 && player.drinkT === 0 ? 'PASS (' + coffeeT.toFixed(1) + 's)' : 'FAIL');
 
 const vorLives = lives;
 const e2 = enemies.find(e => !e.gone && !e.ko);
 player.x = e2.x - 10; player.y = e2.y - 10; player.vx = 0; player.vy = 0; player.invuln = 0;
 update(1/60); update(1/60);
-console.log('Kontakt-KO mit Kaffee:', e2.ko && lives === vorLives ? 'PASS' : 'FAIL');
+console.log('Kontakt-KO mit Kaffee (1s Kampf):', e2.ko && lives === vorLives && Math.abs(player.hitT - 1.0) < 0.05 ? 'PASS' : 'FAIL');
 coffeeT = 0.05;
 for (let i = 0; i < 10; i++) update(1/60);
 console.log('Power abgelaufen:', coffeeT === 0 ? 'PASS' : 'FAIL');
