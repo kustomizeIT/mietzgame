@@ -80,6 +80,12 @@ def place_checkpoints(g, cols, candidates):
     return placed
 
 q1 = place_checkpoints(grid, COLS, [6, 15, 27, 36, 45, 54, 62, 72, 78, 90, 99, 108, 117, 126, 133, 150, 158, 165])
+# Kaffeemaschine in Level 1 auf der Plattform (8-11, Reihe 10)
+if grid[9][9] == " " and grid[9][10] == " " and grid[10][10] == "=":
+    grid[9][10] = "C"
+    grid[10][9] = "="
+elif grid[9][10] == " " and grid[10][10] == "=":
+    grid[9][10] = "C"
 assert q1 >= 6, "L1 Checkpoints: %d" % q1
 
 level = ["".join(r) for r in grid]

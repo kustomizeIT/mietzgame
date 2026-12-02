@@ -175,7 +175,7 @@ const LEVELS = [
 "                         ff                                                              ff         ff                    f                                               ",
 "                               ff                          ===                                                                        ff             ff            ff     ",
 "         fff            ===                 ff                   ff                fff  ===        ===               ff  ===                                              ",
-"                              ====                                      fff                            f                             ===   f        ===           ===     ",
+"          C                   ====                                      fff                            f                             ===   f        ===           ===     ",
 "      Q ====   Q           Q               ===                  ===           Q   ====             Q                ===                                              Q    ",
 "   fff                                                                  m                             ===                                 ===                             ",
 "  P         e               e               e                 e                 e                 e                 e               e               e                 G   ",
@@ -1069,6 +1069,30 @@ function drawCoffeeMachine() {
     ctx.lineWidth = 2.5;
     ctx.beginPath(); ctx.arc(coffee.x, 481 - dh / 2, 44 + Math.sin(coffee.t * 2.5) * 3, 0, 7); ctx.stroke();
   }
+}
+
+function drawExtraCat(group, frameIdx, t01) {
+  const imgs = EXTRA[group];
+  const metas = EXTRA_META[group];
+  const i = Math.min(imgs.length - 1, frameIdx);
+  const img = imgs[i];
+  const m = metas[i];
+  if (!img || !img.complete || !img.naturalWidth || !m) return false;
+  const s = 66 / m.h;
+  const dw = m.w * s, dh = m.h * s;
+  const cx = player.x + player.w / 2;
+  const feet = player.y + player.h;
+  ctx.save();
+  if (player.face < 0) {
+    ctx.translate(cx + dw / 2, 0);
+    ctx.scale(-1, 1);
+    ctx.translate(-(cx - dw / 2), 0);
+    ctx.drawImage(img, cx - dw / 2, feet - dh, dw, dh);
+  } else {
+    ctx.drawImage(img, cx - dw / 2, feet - dh, dw, dh);
+  }
+  ctx.restore();
+  return true;
 }
 
 function drawCheckpoint(cp) {

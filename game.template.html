@@ -1040,6 +1040,30 @@ function drawCoffeeMachine() {
   }
 }
 
+function drawExtraCat(group, frameIdx, t01) {
+  const imgs = EXTRA[group];
+  const metas = EXTRA_META[group];
+  const i = Math.min(imgs.length - 1, frameIdx);
+  const img = imgs[i];
+  const m = metas[i];
+  if (!img || !img.complete || !img.naturalWidth || !m) return false;
+  const s = 66 / m.h;
+  const dw = m.w * s, dh = m.h * s;
+  const cx = player.x + player.w / 2;
+  const feet = player.y + player.h;
+  ctx.save();
+  if (player.face < 0) {
+    ctx.translate(cx + dw / 2, 0);
+    ctx.scale(-1, 1);
+    ctx.translate(-(cx - dw / 2), 0);
+    ctx.drawImage(img, cx - dw / 2, feet - dh, dw, dh);
+  } else {
+    ctx.drawImage(img, cx - dw / 2, feet - dh, dw, dh);
+  }
+  ctx.restore();
+  return true;
+}
+
 function drawCheckpoint(cp) {
   const bob = Math.sin(cp.t * 2.2) * 7;
   const x = cp.x, y = cp.y + bob;
