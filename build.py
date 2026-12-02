@@ -41,6 +41,13 @@ def make_level2():
     g[12][188] = "B"
     g[12][197] = "G"
     g[12][2] = "P"
+    # Viren: brauchen 2 Spruenge
+    for c in [20, 45, 78, 112, 148, 170]:
+        if g[12][c] == " " and g[13][c] == "#":
+            g[12][c] = "V"
+    # Kaffeemaschine: auf der Plattform bei Spalte 36 (Plattform (35,37,10))
+    if g[9][36] == " " and g[10][36] == "=":
+        g[9][36] = "C"
     q2 = 0
     for c in [7, 24, 41, 58, 74, 90, 105, 121, 136, 152, 168, 185]:
         if c >= cols - 1: continue

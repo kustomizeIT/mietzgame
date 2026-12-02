@@ -137,6 +137,12 @@ gh api repos/kustomizeIT/mietzgame/pages/builds/latest --jq '{status,commit}'
 
 ## 8. Offene Aufgaben / Ideen des Kunden
 
+- [Wartet auf Kunde] Kaffee-Sprites (Katze mit grossen Augen / Kaffeemaschine) vom
+  Kunden zum Austausch gegen die gezeichneten Platzhalter in drawCoffeeMachine()
+  und dem Aug-Overlay nach drawCat() im draw().
+- Viren (2 Spruenge, +2 Punkte) und Kaffee-Mechanik (10s Kontakt-Angriff) sind
+  fertig und getestet; Serverraum hat jetzt Racks/LEDs/Kabel-Deko.
+
 - [Abgeschlossen 24.11.] Fragenkatalog auf v2 "praktisch" getauscht: 24 Leicht / 26 Mittel /
   0 Schwer (Schwer bewusst entfernt), 18 Kracher-Tags. Neue Fragen ab F51 einfach in
   quiz_v2.md fortfuehren und Parser laufen lassen; danach `python3 build.py`.

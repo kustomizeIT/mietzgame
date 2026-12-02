@@ -43,6 +43,9 @@ Quiz-Fragen &ouml;ffnen sich, **wenn man auf einen Staubsauger-Roboter springt**
 
 - **Level-Kette: &bdquo;Wiese&ldquo; &rarr; &bdquo;Serverraum&ldquo;**: Nach dem Wiese-Ziel erscheint ein Zwischen-Screen mit Statistik und &bdquo;Weiter in den Serverraum&ldquo;-Button (keine Level-Auswahl am Start). Im Serverraum wartet der **Endgegner &bdquo;Legacy-System&ldquo;** (3 Spr&uuml;nge = besiegt, +10 Bonuspunkte). Der Final-Screen zeigt **Gesamtpunkte/-zeit** &uuml;ber beide Level, der Highscore speichert den Gesamtlauf
 - **Fellfarben** w&auml;hlbar: Wei&szlig;, Grau, Orange (gr&uuml;ner Markenfleck bleibt)
+- **Serverraum-Theme**: Serverracks mit blinkenden LEDs + Kabel im Hintergrund
+- **Viren** (nur Serverraum): brauchen 2 Spr&uuml;nge (+2 Punkte), gr&uuml;ne Stachel-Kreaturen
+- **Kaffeemaschine** (Serverraum, erh&ouml;hte Plattform): Sprung hinein = 10s Kaffee-Power mit gro&szlig;en Augen &ndash; Gegner per Kontakt besiegen (+2 je Gegner). Grafik derzeit Platzhalter (gezeichnet), Kunden-Sprites k&ouml;nnen ausgetauscht werden
 - **Fisch-Kombo**: Schnell hintereinander gesammelte Fische geben Extra-Sterne (5er-Kombo = Erfolg)
 - **Medaillen** nach Zeit: Gold / Silber / Bronze (pro Level eigene Schwellen) + **Tagesform**-Bewertung
 - **6 Erfolge (Achievements)** mit Toast-Benachrichtigung, im Start-Screen sichtbar

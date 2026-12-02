@@ -259,14 +259,18 @@ let quizPool = [], quizQ = null, quizMap = [], quizT = 0, quizRight = 0, quizTot
 let runTime = 0, lastTimeStr = "";
 let boss = null;
 let checkpoints = [];
+let coffee = null;
+let coffeeT = 0;
 function parseLevel() {
-  fishes = []; enemies = []; movers = []; goal = null; boss = null; checkpoints = [];
+  fishes = []; enemies = []; movers = []; goal = null; boss = null; checkpoints = []; coffee = null;
   COLS = LEVEL[0].length;
   for (let r = 0; r < ROWS; r++) for (let c = 0; c < COLS; c++) {
     const ch = LEVEL[r][c];
     if (ch === "f") fishes.push({ x: c * TILE + TILE / 2, y: r * TILE + TILE / 2, taken: false, t: Math.random() * 6 });
-    else if (ch === "e") enemies.push({ x: c * TILE, y: r * TILE + TILE - 42, w: 46, h: 42, vx: -95, dead: 0, sq: 0, home: c * TILE });
+    else if (ch === "e") enemies.push({ x: c * TILE, y: r * TILE + TILE - 42, w: 46, h: 42, vx: -95, dead: 0, sq: 0, home: c * TILE, type: "robot", hp: 1 });
+    else if (ch === "V") enemies.push({ x: c * TILE + 1, y: r * TILE + TILE - 40, w: 46, h: 40, vx: -70, dead: 0, sq: 0, home: c * TILE, type: "virus", hp: 2 });
     else if (ch === "m") movers.push({ x: c * TILE - TILE, y: r * TILE, w: TILE * 3, h: 22, dir: 1, min: c * TILE - TILE - 3 * TILE, max: c * TILE - TILE + 3 * TILE, dx: 0 });
+    else if (ch === "C") coffee = { x: c * TILE + TILE / 2, y: r * TILE + TILE / 2, used: false, t: Math.random() * 6 };
     else if (ch === "Q") checkpoints.push({ x: c * TILE + TILE / 2, y: r * TILE + TILE / 2, taken: false, t: Math.random() * 6 });
     else if (ch === "B") boss = { x: c * TILE, y: (r + 1) * TILE - 116, w: 118, h: 116, hp: 3, vx: -42, stun: 0, gone: false, home: c * TILE, t: 0 };
     else if (ch === "P") spawn = { x: c * TILE, y: (r + 1) * TILE - 64 };
@@ -294,7 +298,7 @@ function startGame(lv) {
   if (curLevel === 0) totals = { score: 0, bonus: 0, qR: 0, qT: 0, fish: 0 };
   LEVEL = LEVELS[curLevel];
   parseLevel(); lives = 3; score = 0; time = 0; confetti = [];
-  floats = []; sparks = []; bonus = 0; lastTimeStr = ""; deathsThisRun = 0; deathsLevel = 0; comboN = 0; comboT = 0; levelTime = 0;
+  floats = []; sparks = []; bonus = 0; lastTimeStr = ""; deathsThisRun = 0; deathsLevel = 0; comboN = 0; comboT = 0; levelTime = 0; coffeeT = 0;
   const buckets = { Leicht: [], Mittel: [], Schwer: [] };
   for (const q of QUIZ) buckets[q.diff].push(q);
   for (const k in buckets) buckets[k].sort(() => Math.random() - 0.5);
@@ -505,6 +509,18 @@ function update(dt) {
   if (!input.jump && player.vy < -500) player.vy = -500;
 
   if (comboT > 0) { comboT -= dt; if (comboT <= 0) comboN = 0; }
+  if (coffeeT > 0) { coffeeT -= dt; if (coffeeT <= 0) { coffeeT = 0; floats.push({ x: player.x + player.w / 2, y: player.y - 30, t: 0, txt: "Kaffee vorbei" }); } }
+  if (coffee && !coffee.used) {
+    coffee.t += dt;
+    if (state === "play" && Math.abs((player.x + player.w / 2) - coffee.x) < 46 && Math.abs((player.y + player.h / 2) - coffee.y) < 52) {
+      coffee.used = true;
+      coffeeT = 10;
+      player.vy = Math.min(player.vy, -200);
+      sFish();
+      floats.push({ x: coffee.x, y: coffee.y - 40, t: 0, txt: "\u2615 Kaffee! 10s Power" });
+      for (let i = 0; i < 8; i++) sparks.push({ x: coffee.x, y: coffee.y, vx: (Math.random() - 0.5) * 250, vy: -Math.random() * 220, t: 0, rot: Math.random() * 6, c: ["#6b4023", "#fff", PINK][Math.floor(Math.random() * 3)] });
+    }
+  }
   runTime += dt;
   levelTime += dt;
   const mm = Math.floor(runTime / 60), ss = Math.floor(runTime % 60);
@@ -588,20 +604,40 @@ function update(dt) {
     if (e.x > e.home + 3.5 * TILE) { e.x = e.home + 3.5 * TILE; e.vx = -Math.abs(e.vx); }
 
     if (pRect.x < e.x + e.w && pRect.x + pRect.w > e.x && pRect.y < e.y + e.h && pRect.y + pRect.h > e.y) {
-      if (player.vy > 150 && player.y + player.h - e.y < 40) {
+      if (player.coffeeHack === undefined) player.coffeeHack = 0;
+      if (coffeeT > 0 && e.type !== "boss") {
         e.ko = true; e.koT = 0; e.rot = 0;
         e.vy = -560; e.vx = (Math.random() < 0.5 ? -1 : 1) * 150;
         e.spin = (Math.random() < 0.5 ? -1 : 1) * 9;
-        player.vy = -620; sStomp();
-        bonus++;
-        floats.push({ x: e.x + e.w / 2, y: e.y - 8, t: 0 });
-        for (let i = 0; i < 6; i++) sparks.push({
-          x: e.x + e.w / 2, y: e.y + e.h / 2,
-          vx: (Math.random() - 0.5) * 300, vy: (Math.random() - 0.7) * 260,
-          t: 0, rot: Math.random() * 6,
-          c: [GREEN, PINK, BLUE, "#fff"][Math.floor(Math.random() * 4)]
-        });
+        bonus += 2;
+        player.vy = Math.min(player.vy, -300);
+        sStomp();
+        floats.push({ x: e.x + e.w / 2, y: e.y - 10, t: 0 });
         updateHud();
+      } else if (player.vy > 150 && player.y + player.h - e.y < 40) {
+        e.hp = (e.hp || 1) - 1;
+        player.vy = -620; sStomp();
+        if (e.hp <= 0) {
+          e.ko = true; e.koT = 0; e.rot = 0;
+          e.vy = -560; e.vx = (Math.random() < 0.5 ? -1 : 1) * 150;
+          e.spin = (Math.random() < 0.5 ? -1 : 1) * 9;
+          bonus += (e.type === "virus" ? 2 : 1);
+          floats.push({ x: e.x + e.w / 2, y: e.y - 8, t: 0 });
+          for (let i = 0; i < 6; i++) sparks.push({
+            x: e.x + e.w / 2, y: e.y + e.h / 2,
+            vx: (Math.random() - 0.5) * 300, vy: (Math.random() - 0.7) * 260,
+            t: 0, rot: Math.random() * 6,
+            c: [GREEN, PINK, BLUE, "#fff"][Math.floor(Math.random() * 4)]
+          });
+        } else {
+          e.sq = 0.35;
+          e.vx *= 1.15;
+          for (let i = 0; i < 5; i++) sparks.push({
+            x: e.x + e.w / 2, y: e.y + 6,
+            vx: (Math.random() - 0.5) * 260, vy: -Math.random() * 180,
+            t: 0, rot: Math.random() * 6, c: [GREEN, "#fff"][Math.floor(Math.random() * 2)]
+          });
+        }
       } else loseLife(false);
     }
   }
@@ -875,7 +911,40 @@ function drawFish(x, y, s, col) {
   ctx.beginPath(); ctx.arc(x - 4 * s, y - 1 * s, 1.6 * s, 0, 7); ctx.fill();
 }
 
+function drawVirus(e) {
+  const sq = e.sq > 0 ? 1 - e.sq * 0.6 : 1;
+  if (e.sq > 0) e.sq -= 0.02;
+  const cx = e.x + e.w / 2, cy = e.y + e.h / 2;
+  const r = 20 * sq;
+  ctx.save();
+  ctx.translate(cx, cy + (1 - sq) * 10);
+  // Spikes
+  ctx.fillStyle = e.hp > 1 ? "#3fae5a" : "#7ed957";
+  ctx.beginPath();
+  for (let i = 0; i < 12; i++) {
+    const a = i / 12 * Math.PI * 2;
+    const len = i % 2 === 0 ? r + 9 : r + 4;
+    ctx.lineTo(Math.cos(a) * len, Math.sin(a) * len);
+  }
+  ctx.closePath(); ctx.fill();
+  // Koerper
+  ctx.fillStyle = e.hp > 1 ? "#5ad07a" : "#8fe89e";
+  ctx.beginPath(); ctx.arc(0, 0, r, 0, 7); ctx.fill();
+  ctx.strokeStyle = "#2e7d43"; ctx.lineWidth = 2;
+  ctx.stroke();
+  // Augen (boese)
+  ctx.fillStyle = "#fff";
+  ctx.beginPath(); ctx.arc(-8, -4, 7, 0, 7); ctx.arc(8, -4, 7, 0, 7); ctx.fill();
+  ctx.fillStyle = "#c0392b";
+  const eo = e.vx > 0 ? 2 : -2;
+  ctx.beginPath(); ctx.arc(-8 + eo, -4, 3.5, 0, 7); ctx.arc(8 + eo, -4, 3.5, 0, 7); ctx.fill();
+  ctx.strokeStyle = "#c0392b"; ctx.lineWidth = 2.5;
+  ctx.beginPath(); ctx.arc(-8, -5, 10, Math.PI * 1.1, Math.PI * 1.9); ctx.arc(8, -5, 10, Math.PI * 1.1, Math.PI * 1.9); ctx.stroke();
+  ctx.restore();
+}
+
 function drawEnemy(e) {
+  if (e.type === "virus") { drawVirus(e); return; }
   if (e.gone) return;
   const sq = e.ko ? 1 : (e.dead > 0 ? 1 - e.dead * 1.4 : 1);
   const h = e.h * Math.max(0.15, sq);
@@ -917,6 +986,47 @@ function drawEnemy(e) {
   ctx.fillStyle = PINK;
   ctx.beginPath(); ctx.arc(0, -h - 12, 4, 0, 7); ctx.fill();
   ctx.restore();
+}
+
+function drawCoffeeMachine() {
+  const bob = Math.sin(coffee.t * 2) * 3;
+  const x = coffee.x, y = coffee.y + bob;
+  // Korpus
+  ctx.fillStyle = "#3c4658";
+  ctx.strokeStyle = "#8CC9A5";
+  ctx.lineWidth = 3;
+  ctx.beginPath(); ctx.roundRect(x - 26, y - 34, 52, 60, 8); ctx.fill(); ctx.stroke();
+  // Anzeige
+  ctx.fillStyle = coffee.used ? "#5a6478" : "#9fe8b5";
+  ctx.beginPath(); ctx.roundRect(x - 16, y - 26, 32, 14, 3); ctx.fill();
+  if (!coffee.used) {
+    ctx.fillStyle = NAVY;
+    ctx.font = "bold 10px Verdana, sans-serif";
+    ctx.textAlign = "center";
+    ctx.fillText("HOT", x, y - 15);
+  }
+  // Auslauf + Tasse
+  ctx.fillStyle = "#222938";
+  ctx.fillRect(x - 4, y + 6, 8, 8);
+  ctx.fillStyle = "#fff";
+  ctx.beginPath(); ctx.roundRect(x - 10, y + 16, 20, 12, [2, 2, 5, 5]); ctx.fill();
+  ctx.strokeStyle = "#c9c9c9"; ctx.lineWidth = 1.5;
+  ctx.beginPath(); ctx.arc(x + 10, y + 22, 4, -1.4, 1.4); ctx.stroke();
+  if (!coffee.used) {
+    ctx.fillStyle = "#6b4023";
+    ctx.beginPath(); ctx.roundRect(x - 8, y + 18, 16, 8, 2); ctx.fill();
+    // Dampf
+    ctx.strokeStyle = "rgba(255,255,255,.7)";
+    ctx.lineWidth = 2;
+    for (let i = 0; i < 2; i++) {
+      ctx.beginPath();
+      const sx = x - 5 + i * 10;
+      ctx.moveTo(sx, y - 40);
+      ctx.quadraticCurveTo(sx + Math.sin(coffee.t * 3 + i) * 6, y - 48, sx, y - 56);
+      ctx.stroke();
+    }
+  }
+  ctx.textAlign = "left";
 }
 
 function drawCheckpoint(cp) {
@@ -1023,6 +1133,31 @@ function draw() {
     ctx.fill();
   }
   const baseY = worldOffY + VIEW_H;
+  if (curLevel === 1) {
+    ctx.fillStyle = "#2b3446";
+    for (let i = 0; i < 14; i++) {
+      const rx = (i * 640 - camX * 0.35) % (viewW + 700) - 200;
+      const rh = 120 + (i % 3) * 60;
+      ctx.fillRect(rx, baseY - rh - 60, 150, rh);
+      ctx.fillStyle = "#232b3b";
+      ctx.fillRect(rx + 8, baseY - rh - 52, 134, rh - 16);
+      for (let led = 0; led < 8; led++) {
+        const on = Math.sin(time * 3 + i * 2 + led * 1.7) > 0;
+        ctx.fillStyle = on ? "#8fe89e" : "#31543c";
+        ctx.fillRect(rx + 16 + (led % 4) * 30, baseY - rh - 40 + Math.floor(led / 4) * 26, 14, 5);
+      }
+      ctx.fillStyle = "#2b3446";
+    }
+    ctx.strokeStyle = "#3d4a61";
+    ctx.lineWidth = 3;
+    for (let i = 0; i < 10; i++) {
+      const cx2 = (i * 830 - camX * 0.35) % (viewW + 900) - 200;
+      ctx.beginPath();
+      ctx.moveTo(cx2, 0);
+      ctx.bezierCurveTo(cx2 + 60, 60 + (i % 3) * 40, cx2 - 40, 120, cx2 + 30, 170);
+      ctx.stroke();
+    }
+  }
   ctx.fillStyle = TH.hill1;
   for (let i = 0; i < 10; i++) {
     const hx = (i * 520 - camX * 0.5) % (viewW + 700) - 200;
@@ -1109,6 +1244,7 @@ function draw() {
     ctx.globalAlpha = 1;
   }
 
+  if (coffee) drawCoffeeMachine();
   for (const cp of checkpoints) drawCheckpoint(cp);
   if (boss && !boss.gone) drawBoss();
   if (goal) drawGoal();
@@ -1118,6 +1254,32 @@ function draw() {
     ctx.beginPath(); ctx.arc(d.x, d.y, d.r, 0, 7); ctx.fill();
   }
   drawCat();
+  if (coffeeT > 0 && state === "play") {
+    const cx = player.x + player.w / 2, cy = player.y + player.h / 2 - 8;
+    ctx.save();
+    ctx.globalAlpha = 0.5 + Math.sin(time * 6) * 0.2;
+    ctx.strokeStyle = "#6b4023";
+    ctx.lineWidth = 3;
+    ctx.beginPath(); ctx.arc(cx, cy, 44 + Math.sin(time * 5) * 4, 0, 7); ctx.stroke();
+    ctx.restore();
+    // Grosse Augen: weisse Kreise ueber den Katzenaugen
+    ctx.fillStyle = "#fff";
+    ctx.beginPath();
+    ctx.arc(cx - 13, player.y + 18, 8, 0, 7);
+    ctx.arc(cx + 13, player.y + 18, 8, 0, 7);
+    ctx.fill();
+    ctx.fillStyle = NAVY;
+    const look = player.face > 0 ? 2 : -2;
+    ctx.beginPath();
+    ctx.arc(cx - 13 + look, player.y + 19, 4.5, 0, 7);
+    ctx.arc(cx + 13 + look, player.y + 19, 4.5, 0, 7);
+    ctx.fill();
+    ctx.fillStyle = "#fff";
+    ctx.beginPath();
+    ctx.arc(cx - 14 + look, player.y + 17, 1.5, 0, 7);
+    ctx.arc(cx + 12 + look, player.y + 17, 1.5, 0, 7);
+    ctx.fill();
+  }
 
   for (const c of confetti) {
     ctx.save();
