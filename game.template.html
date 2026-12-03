@@ -430,6 +430,17 @@ bgm.volume = 0.15;
 const powerupSnd = new Audio("powerup.mp3"); // startet mit der Kaffee-Wirkung
 powerupSnd.loop = true;
 powerupSnd.volume = 0.4;
+const scratchSnd = new Audio("scratch.mp3"); // separater Scratch-Effekt, ueberlagert den Song
+scratchSnd.volume = 0.5;
+let scratchT = 0; // Zeit bis zum naechsten Scratch
+function scratchPlay() {
+  if (!musicOn) return;
+  try {
+    scratchSnd.currentTime = 0;
+    const pr = scratchSnd.play();
+    if (pr && pr.catch) pr.catch(() => {});
+  } catch (e) {}
+}
 let musicOn = true;
 function bgmPlay() {
   try {
@@ -448,6 +459,8 @@ function powerupPlay() {
 }
 function powerupStop() {
   try { powerupSnd.pause(); } catch (e) {}
+  try { scratchSnd.pause(); } catch (e) {}
+  scratchT = 0;
   try {
     if (musicOn) { const pr = bgm.play(); if (pr && pr.catch) pr.catch(() => {}); } // an der Pause-Stelle weiter
   } catch (e) {}
@@ -543,7 +556,14 @@ function update(dt) {
 
   if (comboT > 0) { comboT -= dt; if (comboT <= 0) comboN = 0; }
   if (player.hitT > 0) player.hitT -= dt;
-  if (coffeeT > 0) { coffeeT -= dt; if (coffeeT <= 0) { coffeeT = 0; powerupStop(); floats.push({ x: player.x + player.w / 2, y: player.y - 30, t: 0, txt: "Kaffee vorbei" }); } }
+  if (coffeeT > 0) {
+    coffeeT -= dt;
+    if (coffeeT <= 0) { coffeeT = 0; powerupStop(); floats.push({ x: player.x + player.w / 2, y: player.y - 30, t: 0, txt: "Kaffee vorbei" }); }
+    else { // Scratch-Effekt periodisch ueberlagern (unabhaengig vom Song-Takt)
+      scratchT -= dt;
+      if (scratchT <= 0) { scratchPlay(); scratchT = 2 + Math.random() * 1.2; }
+    }
+  }
   if (player.drinkT > 0) {
     player.drinkT -= dt;
     player.vx = 0;
@@ -559,6 +579,7 @@ function update(dt) {
       player.coffeeHold = false;
       coffeeT = 10;
       powerupPlay(); // Powerup-Song startet mit der Kaffee-Wirkung
+      scratchT = 0.5; // erster Scratch-Effekt kurz nach Power-Start
       floats.push({ x: player.x + player.w / 2, y: player.y - 40, t: 0, txt: "\u2615 Kaffee-Power!" });
       for (let i = 0; i < 8; i++) sparks.push({ x: player.x + player.w / 2, y: player.y, vx: (Math.random() - 0.5) * 250, vy: -Math.random() * 220, t: 0, rot: Math.random() * 6, c: ["#6b4023", "#fff", PINK][Math.floor(Math.random() * 3)] });
     }

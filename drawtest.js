@@ -13,11 +13,12 @@ for (let i = 0; i < 5; i++) update(1/60);
 console.log('Endbild-Halten aktiv (ohne Power):', player.coffeeHold === true && coffeeT === 0 ? 'PASS' : 'FAIL');
 try { draw(); console.log('draw Endbild (sitzt neben Tasse): PASS'); } catch (e) { console.log('FAIL (' + e.message + ')'); }
 // Powerup-Song startet mit der Wirkung, stoppt nach 10s
-let powerPlayed = 0, powerStopped = 0, bgmPausedN = 0, bgmResumedN = 0;
+let powerPlayed = 0, powerStopped = 0, bgmPausedN = 0, bgmResumedN = 0, scratchPlayed = 0;
 powerupSnd.play = () => { powerPlayed++; return Promise.resolve(); };
 powerupSnd.pause = () => { powerStopped++; };
 bgm.pause = () => { bgmPausedN++; };
 bgm.play = () => { bgmResumedN++; return Promise.resolve(); };
+scratchSnd.play = () => { scratchPlayed++; return Promise.resolve(); };
 // User-Input -> Power startet
 input.right = true;
 update(1/60); update(1/60);
@@ -25,9 +26,11 @@ input.right = false;
 console.log('Input startet 10s Power:', coffeeT > 9 && player.coffeeHold === false ? 'PASS (' + coffeeT.toFixed(1) + 's)' : 'FAIL');
 console.log('Powerup-Song startet mit Wirkung:', powerPlayed > 0 ? 'PASS' : 'FAIL');
 console.log('Hintergrundlied pausiert bei Power-Start:', bgmPausedN > 0 ? 'PASS' : 'FAIL');
+scratchPlayed = 0; // zaehlt nur im 10s-Fenster
 for (let i = 0; i < 620; i++) update(1/60); // 10s+ verstreichen lassen
 console.log('Powerup-Song stoppt nach Ablauf:', coffeeT === 0 && powerStopped > 0 ? 'PASS' : 'FAIL');
 console.log('Hintergrundlied laeuft danach weiter:', bgmResumedN > 0 ? 'PASS' : 'FAIL');
+console.log('Scratch-Effekte ueberlagern im Power-Fenster:', scratchPlayed >= 2 && scratchPlayed <= 8 ? 'PASS (' + scratchPlayed + 'x)' : 'FAIL (' + scratchPlayed + 'x)');
 onMusicTap(); // Mute
 console.log('Mute stoppt Powerup-Song:', musicOn === false && powerStopped > 1 ? 'PASS' : 'FAIL');
 onMusicTap(); // wieder an
