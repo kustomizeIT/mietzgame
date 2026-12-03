@@ -472,12 +472,16 @@ function powerupPlay() {
   if (!musicOn) return;
   try {
     powerupSnd.currentTime = 0;
+    try { bgm.pause(); } catch (e2) {} // Hintergrundlied pausieren, laeuft danach an gleicher Stelle weiter
     const pr = powerupSnd.play();
     if (pr && pr.catch) pr.catch(() => {});
   } catch (e) {}
 }
 function powerupStop() {
   try { powerupSnd.pause(); } catch (e) {}
+  try {
+    if (musicOn) { const pr = bgm.play(); if (pr && pr.catch) pr.catch(() => {}); } // an der Pause-Stelle weiter
+  } catch (e) {}
 }
 
 function collideX(e, dx) {
@@ -839,8 +843,10 @@ function onMusicTap() {
   lastMusicTap = t;
   musicOn = !musicOn;
   document.getElementById("musicBtn").innerHTML = musicOn ? "\u{1F50A}" : "\u{1F507}";
-  if (musicOn) { bgmPlay(); if (coffeeT > 0 && state === "play") powerupPlay(); }
-  else { bgm.pause(); powerupStop(); }
+  if (musicOn) {
+    if (coffeeT > 0 && state === "play") powerupPlay(); // nur Powerup-Song, Hintergrundlied bleibt pausiert
+    else bgmPlay();
+  } else { bgm.pause(); powerupStop(); }
 }
 document.getElementById("musicBtn").addEventListener("pointerdown", onMusicTap);
 document.getElementById("musicBtn").addEventListener("click", onMusicTap);
