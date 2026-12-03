@@ -12,11 +12,23 @@ player.drinkT = 0.01;
 for (let i = 0; i < 5; i++) update(1/60);
 console.log('Endbild-Halten aktiv (ohne Power):', player.coffeeHold === true && coffeeT === 0 ? 'PASS' : 'FAIL');
 try { draw(); console.log('draw Endbild (sitzt neben Tasse): PASS'); } catch (e) { console.log('FAIL (' + e.message + ')'); }
+// Powerup-Song startet mit der Wirkung, stoppt nach 10s
+let powerPlayed = 0, powerStopped = 0;
+powerupSnd.play = () => { powerPlayed++; return Promise.resolve(); };
+powerupSnd.pause = () => { powerStopped++; };
 // User-Input -> Power startet
 input.right = true;
 update(1/60); update(1/60);
 input.right = false;
 console.log('Input startet 10s Power:', coffeeT > 9 && player.coffeeHold === false ? 'PASS (' + coffeeT.toFixed(1) + 's)' : 'FAIL');
+console.log('Powerup-Song startet mit Wirkung:', powerPlayed > 0 ? 'PASS' : 'FAIL');
+for (let i = 0; i < 620; i++) update(1/60); // 10s+ verstreichen lassen
+console.log('Powerup-Song stoppt nach Ablauf:', coffeeT === 0 && powerStopped > 0 ? 'PASS' : 'FAIL');
+onMusicTap(); // Mute
+console.log('Mute stoppt Powerup-Song:', musicOn === false && powerStopped > 1 ? 'PASS' : 'FAIL');
+onMusicTap(); // wieder an
+// Fuer den Kampf-Test erneut Kaffee-Power aktivieren (komplett durchgelaufen)
+coffeeT = 5; lives = 99; player.invuln = 0; powerPlayed = 0;
 // Power: ganz normale Animation (laufen, springen, landen), kein Blinken
 player.vx = 200; player.onGround = true;
 try { draw(); console.log('draw Power laufen (kwalk, grosse Augen): PASS'); } catch (e) { console.log('FAIL (' + e.message + ')'); }
