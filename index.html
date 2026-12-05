@@ -461,16 +461,10 @@ bgm.volume = 0.15;
 const powerupSnd = new Audio("powerup.mp3"); // startet mit der Kaffee-Wirkung
 powerupSnd.loop = true;
 powerupSnd.volume = 0.4;
-const scratchSnd = new Audio("scratch.mp3"); // separater Scratch-Effekt, ueberlagert den Song: nur am Power-Start und am Power-Ende
+// Scratch-Effekt entfernt: im Test wiederholte er sich ungewollt
+const scratchSnd = new Audio("scratch.mp3");
 scratchSnd.volume = 0.5;
-function scratchPlay() {
-  if (!musicOn) return;
-  try {
-    scratchSnd.currentTime = 0;
-    const pr = scratchSnd.play();
-    if (pr && pr.catch) pr.catch(() => {});
-  } catch (e) {}
-}
+function scratchPlay() {} // bewusst ohne Funktion: kein Scratch-Overlay mehr
 let musicOn = true;
 function bgmPlay() {
   try {
@@ -489,7 +483,6 @@ function powerupPlay() {
 }
 function powerupStop() {
   try { powerupSnd.pause(); } catch (e) {}
-  try { scratchSnd.pause(); } catch (e) {}
   try {
     if (musicOn) { const pr = bgm.play(); if (pr && pr.catch) pr.catch(() => {}); } // an der Pause-Stelle weiter
   } catch (e) {}
@@ -587,7 +580,7 @@ function update(dt) {
   if (player.hitT > 0) player.hitT -= dt;
   if (coffeeT > 0) {
     coffeeT -= dt;
-    if (coffeeT <= 0) { coffeeT = 0; powerupStop(); scratchPlay(); // letzter Scratch, wenn die Power endet und der Hintergrund-Song weiterlaeuft
+    if (coffeeT <= 0) { coffeeT = 0; powerupStop();
       floats.push({ x: player.x + player.w / 2, y: player.y - 30, t: 0, txt: "Kaffee vorbei" }); }
 
   }
@@ -606,7 +599,6 @@ function update(dt) {
       player.coffeeHold = false;
       coffeeT = 10;
       powerupPlay(); // Powerup-Song startet mit der Kaffee-Wirkung
-      scratchPlay(); // Scratch nur am Anfang: wenn die Mieze loslaeuft und der Song beginnt
       floats.push({ x: player.x + player.w / 2, y: player.y - 40, t: 0, txt: "\u2615 Kaffee-Power!" });
       for (let i = 0; i < 8; i++) sparks.push({ x: player.x + player.w / 2, y: player.y, vx: (Math.random() - 0.5) * 250, vy: -Math.random() * 220, t: 0, rot: Math.random() * 6, c: ["#6b4023", "#fff", PINK][Math.floor(Math.random() * 3)] });
     }
