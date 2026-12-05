@@ -26,11 +26,15 @@ input.right = false;
 console.log('Input startet 10s Power:', coffeeT > 9 && player.coffeeHold === false ? 'PASS (' + coffeeT.toFixed(1) + 's)' : 'FAIL');
 console.log('Powerup-Song startet mit Wirkung:', powerPlayed > 0 ? 'PASS' : 'FAIL');
 console.log('Hintergrundlied pausiert bei Power-Start:', bgmPausedN > 0 ? 'PASS' : 'FAIL');
-scratchPlayed = 0; // zaehlt nur im 10s-Fenster
-for (let i = 0; i < 620; i++) update(1/60); // 10s+ verstreichen lassen
+console.log('Scratch am Power-Start:', scratchPlayed > 0 ? 'PASS' : 'FAIL');
+scratchPlayed = 0; // jetzt darf waehrend der 10s KEIN Scratch mehr kommen
+for (let i = 0; i < 560; i++) update(1/60); // ~9.3s verstreichen lassen, kurz vor Ablauf
+console.log('Kein Scratch waehrend der Power (Song-Loop):', scratchPlayed === 0 && coffeeT > 0 ? 'PASS (noch ' + coffeeT.toFixed(1) + 's Power)' : 'FAIL (' + scratchPlayed + 'x, coffeeT ' + coffeeT.toFixed(2) + ')');
+scratchPlayed = 0;
+for (let i = 0; i < 45; i++) update(1/60); // Power laeuft aus (Restzeit 0.6s)
 console.log('Powerup-Song stoppt nach Ablauf:', coffeeT === 0 && powerStopped > 0 ? 'PASS' : 'FAIL');
 console.log('Hintergrundlied laeuft danach weiter:', bgmResumedN > 0 ? 'PASS' : 'FAIL');
-console.log('Scratch-Effekte ueberlagern im Power-Fenster:', scratchPlayed >= 2 && scratchPlayed <= 8 ? 'PASS (' + scratchPlayed + 'x)' : 'FAIL (' + scratchPlayed + 'x)');
+console.log('Scratch am Power-Ende:', scratchPlayed > 0 ? 'PASS' : 'FAIL');
 onMusicTap(); // Mute
 console.log('Mute stoppt Powerup-Song:', musicOn === false && powerStopped > 1 ? 'PASS' : 'FAIL');
 onMusicTap(); // wieder an
