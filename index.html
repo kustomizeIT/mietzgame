@@ -678,7 +678,13 @@ function update(dt) {
   for (const e of enemies) {
     if (e.gone) continue;
     if (e.ko) {
-      if (e.koT < 0) { e.koT += dt; if (e.koT < 0) continue; } // im Wolken-Kampf versteckt
+      if (e.koT < 0) {
+        e.koT += dt;
+        if (e.koT < 0) continue; // im Wolken-Kampf versteckt
+        // Kampf-Ende: Roboter fliegt von dort weg, wo sich die Katze gerade befindet (nicht vom alten Roboter-Ort)
+        e.x = player.x + player.w / 2 - e.w / 2;
+        e.y = player.y + player.h / 2 - e.h / 2;
+      }
       e.koT += dt; e.vy += 2600 * dt;
       e.x += e.vx * dt; e.y += e.vy * dt;
       e.rot += e.spin * dt;

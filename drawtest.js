@@ -55,8 +55,12 @@ player.hitT = 1.24 - 0.8; // Wolken-Phase
 try { draw(); console.log('draw Kampf Wolken-Serie (Frames 8-15): PASS'); } catch (e) { console.log('FAIL (' + e.message + ')'); }
 try { draw(); console.log('draw Roboter waehrend Wolken-Kampf unsichtbar: PASS'); } catch (e) { console.log('FAIL (' + e.message + ')'); }
 e2.koT = -0.001; // Wolken-Kampf endet -> Roboter fliegt weg
+// Katze bewegt sich waehrend der Schwaecherei -> Roboter muss an der KATZEN-Position starten
+player.x = e2.x + 300; player.y = e2.y - 40; player.vx = 200; player.onGround = true;
 for (let i = 0; i < 10; i++) update(1/60);
+const distKatze = Math.abs((e2.x + e2.w / 2) - (player.x + player.w / 2 - e2.vx * 0.16));
 console.log('Nach Kampf: Roboter fliegt weg:', e2.ko && e2.koT >= 0 ? 'PASS (' + e2.koT.toFixed(2) + 's Flug)' : 'FAIL');
+console.log('Roboter startet an der Katzen-Position:', distKatze < 60 ? 'PASS (Abstand ' + distKatze.toFixed(0) + 'px)' : 'FAIL (' + distKatze.toFixed(0) + 'px von Katze)');
 // Ohne Kaffee: normale Katze, kein Overlay
 coffeeT = 0; player.hitT = 0;
 try { draw(); console.log('draw normal ohne Kaffee: PASS'); } catch (e) { console.log('FAIL (' + e.message + ')'); }
